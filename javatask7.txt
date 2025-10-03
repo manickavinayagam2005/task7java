@@ -1,0 +1,71 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class EmployeeApp {
+    static final String URL = "jdbc:mysql://localhost:3306/company";
+    static final String USER = "root";   // your MySQL username
+    static final String PASS = "password"; // your MySQL password
+
+    public static void main(String[] args) {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+             Scanner sc = new Scanner(System.in)) {
+
+            while (true) {
+                System.out.println("\n1. Add Employee\n2. View Employees\n3. Update Salary\n4. Delete Employee\n5. Exit");
+                System.out.print("Choose option: ");
+                int ch = sc.nextInt();
+
+                switch (ch) {
+                    case 1:
+                        System.out.print("Name: "); String name = sc.next();
+                        System.out.print("Role: "); String role = sc.next();
+                        System.out.print("Salary: "); double sal = sc.nextDouble();
+                        String insert = "INSERT INTO employees(name, role, salary) VALUES(?,?,?)";
+                        try (PreparedStatement ps = con.prepareStatement(insert)) {
+                            ps.setString(1, name);
+                            ps.setString(2, role);
+                            ps.setDouble(3, sal);
+                            ps.executeUpdate();
+                            System.out.println("Employee added!");
+                        }
+                        break;
+
+                    case 2:
+                        String query = "SELECT * FROM employees";
+                        try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(query)) {
+                            while (rs.next()) {
+                                System.out.println(rs.getInt("id")+" | "+rs.getString("name")+" | "+rs.getString("role")+" | "+rs.getDouble("salary"));
+                            }
+                        }
+                        break;
+
+                    case 3:
+                        System.out.print("Employee ID: "); int idU = sc.nextInt();
+                        System.out.print("New Salary: "); double newSal = sc.nextDouble();
+                        String update = "UPDATE employees SET salary=? WHERE id=?";
+                        try (PreparedStatement ps = con.prepareStatement(update)) {
+                            ps.setDouble(1, newSal);
+                            ps.setInt(2, idU);
+                            ps.executeUpdate();
+                            System.out.println("Updated!");
+                        }
+                        break;
+
+                    case 4:
+                        System.out.print("Employee ID to delete: "); int idD = sc.nextInt();
+                        String delete = "DELETE FROM employees WHERE id=?";
+                        try (PreparedStatement ps = con.prepareStatement(delete)) {
+                            ps.setInt(1, idD);
+                            ps.executeUpdate();
+                            System.out.println("Deleted!");
+                        }
+                        break;
+
+                    case 5: System.exit(0);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
